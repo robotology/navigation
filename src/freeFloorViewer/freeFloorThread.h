@@ -32,7 +32,7 @@
 
 //Defaults
 // RGBD sensor
-#define RGBDClient            "RGBDSensorClient"
+#define RGBDClient            "RGBDSensor_nwc_yarp"
 #define RGBDLocalImagePort    "/clientRgbPort:i"
 #define RGBDLocalDepthPort    "/clientDepthPort:i"
 #define RGBDLocalRpcPort      "/clientRpcPort"
@@ -41,10 +41,6 @@
 #define RGBDRemoteRpcPort     "/SIM_CER_ROBOT/depthCamera/rpc:i"
 #define RGBDImageCarrier      "unix_stream"
 #define RGBDDepthCarrier      "unix_stream"
-// TF CLIENT
-#define DEVICE      "transformClient"
-#define LOCAL       "/laserFromDepth/tfClient"
-#define REMOTE      "/transformServer"
 //NAV CLIENT
 #define NAVLOCAL    "/freeFloorViewer/navClient"
 
@@ -78,7 +74,6 @@ protected:
     std::string                m_extern_ref_frame_id;
     yarp::sig::Matrix          m_transform_mtrx;
     yarp::sig::Matrix          m_transform_mtrx_extern;
-    yarp::os::Property         m_propIntrinsics;
     yarp::sig::FlexImage       m_rgbImage;
     yarp::sig::utils::PCL_ROI  m_pc_roi;
     yarp::sig::ImageOf<float>  m_depth_image;

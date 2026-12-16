@@ -146,7 +146,7 @@ bool FreeFloorThread::threadInit()
     if(!okTransformRf)
     {
         yCWarning(FREE_FLOOR_THREAD,"TRANSFORM_CLIENT section missing in ini file Using default values");
-        tcProp.put("filexml_option","ftc_yarp_only.xml");
+        tcProp.put("config_name","ftc_yarp_only.xml");
     }
     else {
         yarp::os::Searchable &tf_config = m_rf.findGroup("TRANSFORM_CLIENT");
@@ -156,14 +156,14 @@ bool FreeFloorThread::threadInit()
         if (tf_config.check("ft_server_prefix")) {
             tcProp.put("ft_server_prefix", tf_config.find("ft_server_prefix").asString());
         }
-        if(tf_config.check("filexml_option") && !(tf_config.check("testxml_from") || tf_config.check("testxml_context")))
+        if(tf_config.check("config_name") && !(tf_config.check("custom_config_from") || tf_config.check("custom_config_context")))
         {
-            tcProp.put("filexml_option", tf_config.find("filexml_option").asString());
+            tcProp.put("config_name", tf_config.find("config_name").asString());
         }
-        else if(!tf_config.check("filexml_option") && (tf_config.check("testxml_from") && tf_config.check("testxml_context")))
+        else if(!tf_config.check("config_name") && (tf_config.check("custom_config_from") && tf_config.check("custom_config_context")))
         {
-            tcProp.put("testxml_from", tf_config.find("testxml_from").asString());
-            tcProp.put("testxml_context", tf_config.find("testxml_context").asString());
+            tcProp.put("custom_config_from", tf_config.find("custom_config_from").asString());
+            tcProp.put("custom_config_context", tf_config.find("custom_config_context").asString());
         }
         else
         {
@@ -222,12 +222,12 @@ bool FreeFloorThread::threadInit()
     //get parameters data from the camera
     m_depth_width = m_iRgbd->getRgbWidth();
     m_depth_height = m_iRgbd->getRgbHeight();
-    bool propintr  = m_iRgbd->getDepthIntrinsicParam(m_propIntrinsics);
-    if(!propintr){
+    if(!m_iRgbd->getDepthIntrinsicParam(m_intrinsics)){
+        yCError(FREE_FLOOR_THREAD) << "Cannot read the depth intrinsic parameters";
         return false;
     }
-    yCInfo(FREE_FLOOR_THREAD) << "Depth Intrinsics:" << m_propIntrinsics.toString();
-    m_intrinsics.fromProperty(m_propIntrinsics);
+    yCInfo(FREE_FLOOR_THREAD) << "Depth Intrinsics: focal" << m_intrinsics.focalLengthX << m_intrinsics.focalLengthY
+                              << "principal point" << m_intrinsics.principalPointX << m_intrinsics.principalPointY;
 
     if(!m_imgOutPort.open(m_imgOutPortName)){
         yCError(FREE_FLOOR_THREAD) << "Cannot open imgOut port with name" << m_imgOutPortName;

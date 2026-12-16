@@ -467,11 +467,11 @@ bool ros2LocalizerThread::threadInit()
         if(!tf_group.check("ft_client_config"))
         {
             yCWarning(ROS2_LOC) << "Parameter 'ft_client_config' missing in [TF] group. Using default value: 'ftc_yarp_only.xml'";
-            options.put("filexml_option", "ftc_yarp_only.xml");
+            options.put("config_name", "ftc_yarp_only.xml");
         }
         else
         {
-            options.put("filexml_option", tf_group.find("ft_client_config").asString());
+            options.put("config_name", tf_group.find("ft_client_config").asString());
         }
         if(!tf_group.check("ft_client_prefix"))
         {
