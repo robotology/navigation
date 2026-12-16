@@ -304,7 +304,8 @@ bool GazeController::lookAtPixel(double u, double v)
         last_v=v;
     }
 
-    Property &p = m_outputPort2gazeCtr.prepare();
+    Property p; 
+    Bottle &b = m_outputPort2gazeCtr.prepare();
     p.clear();
     p.put("control-frame",m_camera_str_command);
     p.put("target-type","image");
@@ -315,6 +316,9 @@ bool GazeController::lookAtPixel(double u, double v)
     val.addFloat64(u);
     val.addFloat64(v);
     p.put("target-location",location.get(0));
+
+    b.fromString(p.toString());
+
     m_outputPort2gazeCtr.write();
 
     return true;
@@ -332,7 +336,8 @@ bool GazeController::lookAtPoint(const  yarp::sig::Vector &x)
 
     count=0;
 
-    Property &p = m_outputPort2gazeCtr.prepare();
+    Property p;
+    Bottle &b = m_outputPort2gazeCtr.prepare();
     p.clear();
 
     //p.put("control-frame", m_camera_str_command);
@@ -345,6 +350,8 @@ bool GazeController::lookAtPoint(const  yarp::sig::Vector &x)
     if(m_debugOn)
         yCDebug(FOLLOWER_GAZE) << "Command to gazectrl lookAtPoint: " << p.toString();
 
+    b.fromString(p.toString());
+
     m_outputPort2gazeCtr.write();
 
     return true;
@@ -356,7 +363,8 @@ bool GazeController::lookAtAngle(double a, double b)
     if (m_outputPort2gazeCtr.getOutputCount() == 0)
         return true;
 
-    Property &p = m_outputPort2gazeCtr.prepare();
+    Property p;
+    Bottle &btl = m_outputPort2gazeCtr.prepare();
     p.clear();
 
     p.put("target-type","angular");
@@ -370,6 +378,8 @@ bool GazeController::lookAtAngle(double a, double b)
    if(m_debugOn)
        yCDebug(FOLLOWER_GAZE) << "Command to gazectrl lookAtAngle: " << p.toString();
 
+    btl.fromString(p.toString());
+    
     m_outputPort2gazeCtr.write();
 
     return true;
@@ -505,15 +515,16 @@ count =0;
     ans.clear();
 
     cmd.addString("look");
-    Property &p=cmd.addDict();
-
-
+    Property p;
 
     p.put("target-type","cartesian");
 
     Bottle target;
     target.addList().read(x);
     p.put("target-location",target.get(0));
+
+    Bottle &bProp = cmd.addList();
+    bProp.fromString(p.toString());
 
 
     if(m_debugOn)
