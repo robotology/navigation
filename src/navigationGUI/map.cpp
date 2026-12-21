@@ -40,7 +40,11 @@ bool map_utilites::sendToPort (BufferedPort<yarp::sig::ImageOf<yarp::sig::PixelR
     {
         yarp::sig::ImageOf<yarp::sig::PixelRgb> *segImg = new yarp::sig::ImageOf<yarp::sig::PixelRgb>;
         segImg->resize(image_to_send->width, image_to_send->height );
-        cvCopy(image_to_send, (IplImage*)segImg->getRawImage());
+        // getRawImage() returns the pixel buffer, not an IplImage header: wrap it before copying
+        cv::Mat dst_mat((int)segImg->height(), (int)segImg->width(), CV_8UC3,
+                        segImg->getRawImage(), segImg->getRowSize());
+        IplImage dst_hdr = cvIplImage(dst_mat);
+        cvCopy(image_to_send, &dst_hdr);
         port->prepare() = *segImg;
         port->write();
         delete segImg;
