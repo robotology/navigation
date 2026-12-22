@@ -289,16 +289,19 @@ void FreeFloorThread::run()
 
     //we compute the transformation matrix from the camera to the laser reference frame
 
+    // If the transform is not available, m_transform_mtrx may be left empty (0x0): using it
+    // to transform the point cloud would read out of bounds, so skip this cycle instead.
     bool frame_exists = m_iTc->getTransform(m_camera_frame_id,m_ground_frame_id, m_transform_mtrx);
-    if (!frame_exists)
+    if (!frame_exists || m_transform_mtrx.rows() != 4 || m_transform_mtrx.cols() != 4)
     {
-        yCWarning(FREE_FLOOR_THREAD, "Unable to found m matrix");
+        yCWarningThrottle(FREE_FLOOR_THREAD, 5.0) << "Unable to get the transform from" << m_camera_frame_id << "to" << m_ground_frame_id << ". Skipping cycle";
+        return;
     }
     if(!m_self_reliant)
     {
         frame_exists = m_iTc->getTransform(m_camera_frame_id, m_extern_ref_frame_id, m_transform_mtrx_extern);
         if (!frame_exists) {
-            yCWarning(FREE_FLOOR_THREAD, "Unable to found m matrix");
+            yCWarningThrottle(FREE_FLOOR_THREAD, 5.0) << "Unable to get the transform from" << m_camera_frame_id << "to" << m_extern_ref_frame_id;
         }
     }
 
@@ -442,13 +445,22 @@ void FreeFloorThread::reachSpot(yarp::os::Bottle &b)
     if(u >= m_rgbImage.width() || u<0)
     {
         yCError(FREE_FLOOR_THREAD, "Pixel outside image boundaries");
+        return;
     }
     size_t v = b.get(1).asInt32();
     if(v >= m_rgbImage.height() || v<0)
     {
         yCError(FREE_FLOOR_THREAD, "Pixel outside image boundaries");
+        return;
     }
     m_floorMutex.lock();
+    if (m_transform_mtrx.rows() != 4 || m_transform_mtrx.cols() != 4 ||
+        (!m_self_reliant && (m_transform_mtrx_extern.rows() != 4 || m_transform_mtrx_extern.cols() != 4)))
+    {
+        yCError(FREE_FLOOR_THREAD, "Transform not available yet. Cannot compute the target");
+        m_floorMutex.unlock();
+        return;
+    }
     auto tempPC = yarp::sig::utils::depthToPC(m_depth_image, m_intrinsics,m_pc_roi,1,1);
     auto pixel = m_transform_mtrx*tempPC(u,v).toVector4();
     int xC = (int)(pixel(0)*m_col_granularity);
