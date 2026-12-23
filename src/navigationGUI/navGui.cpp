@@ -418,7 +418,11 @@ void NavGuiThread::draw_and_send()
 #if 1
         yarp::sig::ImageOf<yarp::sig::PixelRgb> map_image;
         m_current_map.getMapImage(map_image);
-        IplImage* tmp = (IplImage*)map_image.getRawImage();
+        // getRawImage() returns the pixel buffer, not an IplImage header: wrap it (no copy, keeps RGB order)
+        cv::Mat tmp_mat((int)map_image.height(), (int)map_image.width(), CV_8UC3,
+                        map_image.getRawImage(), map_image.getRowSize());
+        IplImage tmp_hdr = cvIplImage(tmp_mat);
+        IplImage* tmp = &tmp_hdr;
         int w = tmp->width;
         int h = tmp->height;
         if (w < 320) w = 320;

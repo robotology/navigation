@@ -76,7 +76,7 @@ bool FreeFloorViewer::configure(yarp::os::ResourceFinder &rf)
 
     yarp::os::Property headProp;
     // Prepare default prop object
-    headProp.put("device","remote_controlboard");
+    headProp.put("device","controlBoard_nwc_yarp");
     headProp.put("local","/freeFloorViewer/head");
     headProp.put("remote","/SIM_CER_ROBOT/head");
 

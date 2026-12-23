@@ -4,10 +4,19 @@
 <dependencies>
 </dependencies>
 
+<!-- The R1Mk3 URDF has no ground_link (needed by freeFloorViewer as ground_frame_id).
+     Wheel axes lie on the mobile_base_body_link origin (z=0) and the wheel radius is 0.16 m
+     (see r1-models R1Mk3Gazebo model.urdf), so the floor is 0.16 m below mobile_base_body_link. -->
+<module>
+   <name>ros2_run.sh</name>
+   <parameters>tf2_ros static_transform_publisher --x 0 --y 0 --z -0.16 --roll 0 --pitch 0 --yaw 0 --frame-id mobile_base_body_link --child-frame-id ground_link --ros-args -p use_sim_time:=true</parameters>
+   <node>console</node>
+</module>
+
 <module>
    <name>freeFloorViewer</name>
    <parameters>--context freeFloorViewer --from freeFloorViewer_R1_SIM_ROS2.ini</parameters>
-   <environment>YARP_PORTNUMBER_freeFloorViewer_floorEnhanced_o=21000</environment>
+   <environment>YARP_PORTNUMBER_freeFloorViewer_floorEnhanced_o=21000;YARP_CLOCK=/clock</environment>
    <node>console</node>
 </module>
 
